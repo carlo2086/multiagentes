@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Oficina Pixel de Agentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#171a26; --panel:#212536; --panel2:#2a2f44; --line:#3a4060;
+  --text:#ece4d4; --muted:#a7a3b8; --amber:#f2b45a; --teal:#6fcfb4; --rose:#e5787a;
+  --pixel:"Pixelify Sans", "Courier New", monospace;
+  --sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:var(--sans);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:20px 40px}
+.wrap{max-width:1320px;margin:0 auto;display:grid;gap:20px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+h1{font-family:var(--pixel);font-weight:600;font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;margin:0;text-wrap:balance}
+h1 span{color:var(--amber)}
+.sub{color:var(--muted);margin:0;max-width:62ch}
+.mode{font-family:var(--pixel);font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:4px;color:var(--muted);white-space:nowrap}
+.mode.live{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 50%,transparent)}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:grid;gap:12px}
+@media (max-width:900px){.stage{position:static}}
+.screen{background:#0f111a;border:2px solid var(--line);border-radius:6px;padding:6px;box-shadow:0 0 0 4px #0f111a inset}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer;border-radius:2px}
+.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:var(--text);font:inherit;cursor:pointer}
+.chip:hover{border-color:var(--muted)}
+.chip:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chip.sel{border-color:var(--amber)}
+.dot{width:12px;height:12px;border-radius:2px;grid-row:span 2}
+.chip b{font-weight:600;font-size:14px}
+.chip small{color:var(--muted);font-size:12px;line-height:1.3;display:flex;justify-content:space-between;gap:6px}
+.st{font-family:var(--pixel);font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.st.idle{color:var(--muted)} .st.meeting{color:var(--amber)} .st.working{color:var(--teal)} .st.done{color:#9ccf6a}
+.panel{display:grid;gap:16px;min-width:0}
+.stage,.card,.hist,.hist button{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.label{font-family:var(--pixel);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button.btn{font-family:var(--pixel);font-size:15px;border:0;border-radius:4px;padding:9px 16px;cursor:pointer;background:var(--amber);color:#231a0c;box-shadow:0 3px 0 #a8742a}
+button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a8742a}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+button.ghost{font-family:var(--pixel);font-size:14px;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer}
+.status{color:var(--muted);font-size:13px}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ideas button{font:inherit;font-size:12.5px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:3px 10px;cursor:pointer}
+.ideas button:hover{border-color:var(--amber)}
+.runhead h2{font-size:17px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:12.5px;align-items:center}
+.badge{font-family:var(--pixel);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--panel2);color:var(--muted)}
+.badge.live{color:var(--teal)} .badge.demo{color:var(--amber)} .badge.ex{color:#c07ae0} .badge.err{color:var(--rose)}
+.plan{margin:12px 0 0;padding:10px 12px;background:var(--panel2);border-radius:6px;font-size:14px}
+.plan ul{margin:6px 0 0;padding-left:18px}
+.rep{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rephead{display:flex;gap:10px;align-items:flex-start}
+.rephead .dot{grid-row:auto;margin-top:5px;flex:none}
+.rephead b{font-weight:600}
+.rephead p{margin:0;color:var(--muted);font-size:13px}
+.body{font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+.body h4{font-size:14px;margin:10px 0 4px;color:var(--amber);font-weight:600}
+.body p{margin:6px 0}
+.body ul,.body ol{margin:4px 0;padding-left:20px}
+.body code{font-family:var(--mono);font-size:12.5px;background:var(--bg);padding:1px 4px;border-radius:3px}
+.body.thinking{color:var(--muted);font-style:italic}
+.rep.summary{border-top:2px solid var(--amber)}
+.rep.hl{background:color-mix(in srgb,var(--amber) 8%,transparent);border-radius:6px}
+.hist{display:grid;gap:6px}
+.hist button{display:flex;justify-content:space-between;gap:10px;text-align:left;font:inherit;font-size:13.5px;background:var(--panel2);color:var(--text);border:1px solid transparent;border-radius:6px;padding:7px 10px;cursor:pointer}
+.hist button.on{border-color:var(--amber)}
+.hist button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist button span:last-child{color:var(--muted);white-space:nowrap;font-size:12px}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){button.btn:active{transform:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Oficina <span>Pixel</span> de Agentes</h1>
+      <p class="sub">Escribe una tarea. Lía reúne al equipo, reparte el trabajo entre los especialistas y entrega un resumen con prioridades.</p>
+    </div>
+    <span class="mode" id="mode">Conectando…</span>
+  </header>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="screen"><canvas id="cv" width="1280" height="832" aria-label="Oficina con seis agentes"></canvas></div>
+      <div class="roster" id="roster"></div>
+    </div>
+
+    <div class="panel">
+      <form class="card" id="f">
+        <p class="label">Nueva tarea para el equipo</p>
+        <textarea id="task" placeholder="Ej: Revisa la arquitectura del API de facturación y dime qué riesgos ves antes del go-live"></textarea>
+        <div class="ideas" id="ideas"></div>
+        <div class="row">
+          <button class="btn" id="go" type="submit">Asignar al equipo</button>
+          <button class="ghost" id="stop" type="button" hidden>Detener</button>
+          <span class="status" id="status">El equipo está libre.</span>
+        </div>
+      </form>
+
+      <section class="card" id="run" aria-live="polite"></section>
+
+      <section class="card">
+        <p class="label">Historial</p>
+        <div class="hist" id="hist"></div>
+        <p class="note">El historial se guarda solo en este navegador.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+// ---------- Datos del equipo ----------
+const AGENTS = [
+  {id:'irene', name:'Irene', role:'Arquitecta de software', shirt:'#c07ae0', hair:'#8a4b2a', skin:'#e8b894', row:'top', dx:48,
+   spec:'revisión de arquitectura: componentes, límites entre servicios, acoplamiento, escalabilidad, resiliencia, seguridad del diseño y decisiones técnicas (ADR).'},
+  {id:'lia', name:'Lía', role:'Coordinadora', shirt:'#f2b45a', hair:'#3b2a20', skin:'#c98e66', row:'top', dx:160,
+   spec:'coordina al equipo, reparte subtareas y consolida los informes en un resumen ejecutivo.'},
+  {id:'dante', name:'Dante', role:'Desarrollador', shirt:'#5b8def', hair:'#1c1c1c', skin:'#d9a07a', row:'top', dx:272,
+   spec:'desarrollo: implementación, revisión de código, APIs, deuda técnica, propuestas de cambio concretas y estimación de esfuerzo.'},
+  {id:'tomas', name:'Tomás', role:'Auditor de cumplimiento', shirt:'#e5787a', hair:'#6a6a6a', skin:'#f0c9a4', row:'bottom', dx:48,
+   spec:'auditoría y cumplimiento: controles, evidencias, trazabilidad, normativas (ISO 27001, SOC 2, protección de datos personales), hallazgos y no conformidades.'},
+  {id:'sofia', name:'Sofía', role:'Revisora de servicios y proyectos', shirt:'#9ccf6a', hair:'#d9a441', skin:'#e8b894', row:'bottom', dx:160,
+   spec:'revisión de servicios y proyectos: alcance, SLAs, dependencias, proveedores, cronograma, costos y riesgos de entrega.'},
+  {id:'quispe', name:'Quispe', role:'QA y testing', shirt:'#6fcfb4', hair:'#2a1a12', skin:'#b87a52', row:'bottom', dx:272,
+   spec:'calidad: estrategia de pruebas, casos de prueba, criterios de aceptación, pruebas de regresión y riesgos de calidad.'},
+];
+const TOP_SEAT=62, BOT_SEAT=158, TOP_COR=84, BOT_COR=136;
+const MEET_X = {irene:124, lia:160, dante:196, tomas:124, sofia:160, quispe:196};
+const byId = {};
+AGENTS.forEach(a=>{
+  a.seat = {x:a.dx, y:a.row==='top'?TOP_SEAT:BOT_SEAT};
+  a.meet = {x:MEET_X[a.id], y:a.row==='top'?TOP_COR:BOT_COR};
+  a.cor = a.row==='top'?TOP_COR:BOT_COR;
+  a.pos = {...a.seat}; a.path=[]; a.arrive=null; a.facing = a.row==='top'?'up':'down';
+  a.activity='idle'; a.claimed=false; a.idleT = 4+Math.random()*8; a.bubble=null; a.wandering=false;
+  byId[a.id]=a;
+});
+const lia = byId.lia;
+const SPECIALISTS = AGENTS.filter(a=>a.id!=='lia');
+
+// ---------- Estado ----------
+let sample = null, sampleReady = false;
+let runs = [], viewId = null, selected = null, busy = false, ctl = null;
+const $ = s => document.querySelector(s);
+
+// ---------- Utilidades ----------
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function md(src){
+  const lines = String(src||'').split('\n'); let out='', list=null;
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const close = ()=>{ if(list){ out+=`</${list}>`; list=null; } };
+  for(const raw of lines){
+    const l = raw.trim();
+    let m;
+    if(!l){ close(); continue; }
+    if((m=l.match(/^#{1,6}\s+(.*)/))){ close(); out+=`<h4>${inline(m[1])}</h4>`; continue; }
+    if((m=l.match(/^[-*•]\s+(.*)/))){ if(list!=='ul'){close(); out+='<ul>'; list='ul';} out+=`<li>${inline(m[1])}</li>`; continue; }
+    if((m=l.match(/^\d+[.)]\s+(.*)/))){ if(list!=='ol'){close(); out+='<ol>'; list='ol';} out+=`<li>${inline(m[1])}</li>`; continue; }
+    close(); out+=`<p>${inline(l)}</p>`;
+  }
+  close(); return out;
+}
+function wait(ms, signal){
+  return new Promise((res, rej)=>{
+    const t = setTimeout(res, ms);
+    signal?.addEventListener('abort', ()=>{ clearTimeout(t); rej({code:'cancelled'}); }, {once:true});
+  });
+}
+const fmtDate = iso => new Date(iso).toLocaleString('es-PE',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+function save(){ try{ localStorage.setItem('oficina-runs-v1', JSON.stringify(runs.filter(r=>!r.example).slice(0,12))); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem('oficina-runs-v1')||'[]'); }catch(e){ return []; } }
+
+// ---------- Movimiento ----------
+function go(a, target){
+  const pts=[]; const near=(p,q)=>Math.abs(p-q)<0.5;
+  if(!near(a.pos.x,target.x)){
+    if(!near(a.pos.y,a.cor)) pts.push({x:a.pos.x,y:a.cor});
+    pts.push({x:target.x,y:a.cor});
+  }
+  pts.push({x:target.x,y:target.y});
+  return new Promise(res=>{ if(a.arrive) a.arrive(); a.path=pts; a.arrive=res; });
+}
+function say(a, text, ms=3000){ a.bubble = {text, until: performance.now()+ms}; }
+function setAct(a, act){ a.activity = act; renderRoster(); }
+
+async function wander(a){
+  a.wandering = true;
+  const x = 40 + Math.random()*240;
+  await go(a,{x, y:a.cor});
+  if(a.claimed){ a.wandering=false; return; }
+  const lines = ['¿café?','revisando logs','mmm…','¿quién rompió el build?','pausa activa','leyendo docs'];
+  if(Math.random()<.6) say(a, lines[Math.floor(Math.random()*lines.length)], 2200);
+  await new Promise(r=>setTimeout(r, 1800+Math.random()*2500));
+  if(a.claimed){ a.wandering=false; return; }
+  await go(a, a.seat);
+  a.facing = a.row==='top'?'up':'down';
+  a.wandering=false;
+}
+
+function update(dt){
+  for(const a of AGENTS){
+    if(a.path.length){
+      const p=a.path[0], sp=42*dt;
+      const dx=p.x-a.pos.x, dy=p.y-a.pos.y;
+      if(Math.abs(dx)>0.01){ const s=Math.sign(dx)*Math.min(sp,Math.abs(dx)); a.pos.x+=s; a.facing = dx>0?'right':'left'; }
+      else if(Math.abs(dy)>0.01){ const s=Math.sign(dy)*Math.min(sp,Math.abs(dy)); a.pos.y+=s; a.facing = dy>0?'down':'up'; }
+      if(Math.abs(p.x-a.pos.x)<0.01 && Math.abs(p.y-a.pos.y)<0.01){
+        a.pos.x=p.x; a.pos.y=p.y; a.path.shift();
+        if(!a.path.length){
+          const atSeat = Math.abs(a.pos.y-a.seat.y)<1 && Math.abs(a.pos.x-a.seat.x)<1;
+          const atMeet = Math.abs(a.pos.y-a.meet.y)<1 && Math.abs(a.pos.x-a.meet.x)<1;
+          if(atSeat) a.facing = a.row==='top'?'up':'down';
+          else if(atMeet) a.facing = a.row==='top'?'down':'up';
+          const r=a.arrive; a.arrive=null; r&&r();
+        }
+      }
+    } else if(!a.claimed && a.activity==='idle' && !a.wandering){
+      a.idleT-=dt;
+      if(a.idleT<=0){ a.idleT = 9+Math.random()*12; wander(a); }
+    }
+    if(a.bubble && performance.now()>a.bubble.until) a.bubble=null;
+  }
+}
+
+// ---------- Dibujo ----------
+const cv=$('#cv'), ctx=cv.getContext('2d'); const W=320, H=208, S=4;
+ctx.imageSmoothingEnabled=false;
+const bg=document.createElement('canvas'); bg.width=W*S; bg.height=H*S;
+function R(c,x,y,w,h,col){ c.fillStyle=col; c.fillRect(x,y,w,h); }
+function drawBg(){
+  const c=bg.getContext('2d'); c.setTransform(S,0,0,S,0,0); c.imageSmoothingEnabled=false;
+  // suelo de tablones
+  for(let y=24;y<H;y+=8){
+    R(c,0,y,W,8,((y/8)%2)?'#6d4e3b':'#76553f');
+    const off=((y/8)%3)*23;
+    for(let x=-off;x<W;x+=64) R(c,x,y,1,8,'#5a3f30');
+    R(c,0,y+7,W,1,'#5f4433');
+  }
+  // alfombra zona de reuniones
+  R(c,100,78,120,66,'#3c4a6e'); R(c,102,80,116,62,'#44537a');
+  for(let x=106;x<216;x+=8) R(c,x,80,1,62,'#4b5b85');
+  // pared
+  R(c,0,0,W,24,'#3b4468'); R(c,0,20,W,4,'#2c3350'); R(c,0,19,W,1,'#4d5780');
+  for(const wx of [16,236]){
+    R(c,wx,4,68,14,'#262c45'); R(c,wx+2,6,64,10,'#5a7fb8');
+    R(c,wx+2,6,64,3,'#7da0d3'); R(c,wx+34,6,1,10,'#262c45');
+    R(c,wx+8,12,10,2,'#e3ecf7'); R(c,wx+44,9,14,2,'#e3ecf7');
+  }
+  // pizarra
+  R(c,110,3,100,17,'#8a8fa8'); R(c,112,5,96,13,'#f1eee6'); R(c,112,17,96,1,'#d4d0c4');
+  // rack de servidores (izq)
+  R(c,2,90,16,36,'#23273a'); R(c,3,91,14,34,'#2f3450');
+  for(let y=94;y<124;y+=6) R(c,4,y,12,4,'#1b1e2c');
+  // dispensador de agua (der)
+  R(c,302,94,12,26,'#d7dde8'); R(c,303,86,10,10,'#8fc6ea'); R(c,304,87,4,8,'#b7ddf5');
+  R(c,305,104,6,3,'#5a6178'); R(c,302,118,12,2,'#9aa3b8');
+}
+function plant(x,y){ R(ctx,x,y-6,8,6,'#b86b45'); R(ctx,x+1,y-7,6,1,'#9a5636');
+  R(ctx,x-1,y-15,4,8,'#4f9a5a'); R(ctx,x+5,y-16,4,9,'#4f9a5a'); R(ctx,x+2,y-19,4,12,'#63b36c'); R(ctx,x+3,y-18,1,8,'#7fcb86'); }
+function desk(a, t){
+  const x=a.dx-24, top=a.row==='top';
+  const y= top?34:160;
+  const working = a.activity==='working';
+  if(top){
+    // monitor frente al agente
+    R(ctx,a.dx-8,y-10,16,11,'#1c2030');
+    R(ctx,a.dx-7,y-9,14,8, working?'#1f5a52':'#2b3350');
+    if(working){ for(let i=0;i<4;i++){ const w=3+((Math.floor(t*6)+i*3)%9); R(ctx,a.dx-6,y-8+i*2,w,1,'#6fcfb4'); } }
+    else R(ctx,a.dx-6,y-8,3,1,'#44507a');
+    R(ctx,a.dx-2,y+1,4,2,'#1c2030');
+  }
+  R(ctx,x,y,48,12,'#d2a577'); R(ctx,x,y+12,48,3,'#a97c52'); R(ctx,x+1,y+15,3,4,'#7d5a3c'); R(ctx,x+44,y+15,3,4,'#7d5a3c');
+  R(ctx,x,y,48,1,'#e4bd8f');
+  if(top){ R(ctx,a.dx-6,y+4,12,3,'#3a3f55'); R(ctx,x+36,y+3,5,5,'#f1eee6'); R(ctx,x+37,y+4,3,1,'#8a6a4a'); }
+  else {
+    // monitor de espaldas al espectador, desplazado
+    const mx=a.dx+10;
+    R(ctx,mx-7,y-9,14,10,'#1c2030'); R(ctx,mx-6,y-8,12,8,'#262a3d'); R(ctx,mx-1,y+1,2,1,'#1c2030');
+    if(working){ R(ctx,mx-1,y-5,2,2,'#6fcfb4'); }
+    R(ctx,x+5,y+3,8,5,'#e5787a'); R(ctx,x+6,y+4,6,1,'#f1eee6');
+  }
+}
+function person(a, t){
+  const x=Math.round(a.pos.x), y=Math.round(a.pos.y);
+  const moving=a.path.length>0, f= moving ? Math.floor(t*8)%2 : 0;
+  if(selected===a.id){ R(ctx,x-6,y-1,12,3,'rgba(242,180,90,.55)'); }
+  R(ctx,x-4,y-1,8,2,'rgba(0,0,0,.28)');
+  const pants='#2c2f45', shoe='#15161f';
+  R(ctx,x-3,y-5,2,4-(f?1:0),pants); R(ctx,x+1,y-5,2,4-(f?0:1),pants);
+  R(ctx,x-3,y-1-(f?1:0),2,1,shoe); R(ctx,x+1,y-1-(f?0:1),2,1,shoe);
+  R(ctx,x-4,y-11,8,6,a.shirt);
+  const arm = shade(a.shirt,-30);
+  if(a.activity==='working' && !moving){ const k=Math.floor(t*10)%2; R(ctx,x-5,y-10+k,1,3,arm); R(ctx,x+4,y-10+(1-k),1,3,arm); }
+  else { R(ctx,x-5,y-10,1,4,arm); R(ctx,x+4,y-10,1,4,arm); }
+  R(ctx,x-3,y-17,6,6,a.skin);
+  const h=a.hair;
+  if(a.facing==='up'){ R(ctx,x-3,y-18,6,6,h); }
+  else if(a.facing==='down'){ R(ctx,x-3,y-18,6,2,h); R(ctx,x-3,y-16,1,2,h); R(ctx,x+2,y-16,1,2,h);
+    const blink = (Math.floor(t*1.3+x)%7)===0;
+    if(!blink){ R(ctx,x-2,y-14,1,1,'#1a1a1a'); R(ctx,x+1,y-14,1,1,'#1a1a1a'); } }
+  else if(a.facing==='left'){ R(ctx,x-3,y-18,6,2,h); R(ctx,x+1,y-16,2,3,h); R(ctx,x-2,y-14,1,1,'#1a1a1a'); }
+  else { R(ctx,x-3,y-18,6,2,h); R(ctx,x-3,y-16,2,3,h); R(ctx,x+1,y-14,1,1,'#1a1a1a'); }
+}
+function shade(hex, amt){ const n=parseInt(hex.slice(1),16); const c=v=>Math.max(0,Math.min(255,v+amt));
+  return '#'+[c(n>>16),c((n>>8)&255),c(n&255)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
+function wrapText(text, maxW){
+  const words=text.split(/\s+/); const lines=[]; let cur='';
+  for(const w of words){ const tryL = cur?cur+' '+w:w; if(ctx.measureText(tryL).width>maxW && cur){ lines.push(cur); cur=w; } else cur=tryL; }
+  if(cur) lines.push(cur);
+  if(lines.length>2){ lines.length=2; lines[1]=lines[1].replace(/.{0,2}$/,'')+'…'; }
+  return lines;
+}
+function labels(a, t){
+  const x=Math.round(a.pos.x), y=Math.round(a.pos.y);
+  ctx.font='600 5px "Pixelify Sans", monospace'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+  const nw=ctx.measureText(a.name).width+4;
+  R(ctx,x-nw/2,y-25,nw,6,'rgba(15,17,26,.72)');
+  ctx.fillStyle = selected===a.id ? '#f2b45a' : '#ece4d4'; ctx.fillText(a.name, x, y-20.5);
+  let text = a.bubble?.text;
+  if(!text && a.activity==='working') text = '.'.repeat(1+Math.floor(t*3)%3).padEnd(3,' ');
+  if(!text) return;
+  ctx.font='5.5px "Pixelify Sans", monospace';
+  const lines = wrapText(text, 66);
+  const bw = Math.max(...lines.map(l=>ctx.measureText(l).width))+8, bh = lines.length*6.5+5;
+  let bx = Math.max(2, Math.min(W-2-bw, x-bw/2)), by = y-27-bh;
+  if(by<2) by=2;
+  R(ctx,bx,by,bw,bh,'#fbf6ea'); R(ctx,bx+1,by+bh,bw-2,1,'#b9b2a0');
+  R(ctx,Math.max(bx+2,Math.min(bx+bw-5,x-1)),by+bh,3,2,'#fbf6ea');
+  ctx.fillStyle='#231a0c'; ctx.textAlign='left';
+  lines.forEach((l,i)=>ctx.fillText(l, bx+4, by+8.5+i*6.5));
+}
+function draw(t){
+  ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(bg,0,0);
+  ctx.setTransform(S,0,0,S,0,0);
+  // pizarra con la tarea actual
+  const run = runs.find(r=>r.id===viewId);
+  ctx.font='600 5px "Pixelify Sans", monospace'; ctx.textAlign='left'; ctx.fillStyle='#3b4468';
+  ctx.fillText(busy?'EN CURSO':'TAREA', 114, 10);
+  ctx.font='4.5px "Pixelify Sans", monospace'; ctx.fillStyle='#231a0c';
+  const tt = (run?.task||'Sin tarea asignada').replace(/\s+/g,' ');
+  ctx.fillText(tt.length>44?tt.slice(0,43)+'…':tt, 114, 16);
+  // luces del rack
+  for(let i=0;i<5;i++){ const on=(Math.floor(t*(3+i))+i)%3!==0; R(ctx,5,95+i*6,2,1,on?(busy?'#6fcfb4':'#f2b45a'):'#3a3f55'); R(ctx,9,95+i*6,2,1,on&&i%2?'#e5787a':'#3a3f55'); }
+  // objetos ordenados por profundidad
+  const items=[];
+  AGENTS.forEach(a=>items.push({y:(a.row==='top'?49:178), d:()=>desk(a,t)}));
+  items.push({y:114, d:()=>{ R(ctx,114,90,92,22,'#9a7550'); R(ctx,114,90,92,1,'#b58c62'); R(ctx,114,112,92,3,'#7a5a3c');
+    R(ctx,118,115,3,4,'#5f452e'); R(ctx,199,115,3,4,'#5f452e');
+    R(ctx,130,95,10,7,'#f1eee6'); R(ctx,150,97,6,5,'#e4bd8f'); R(ctx,178,94,12,8,'#2b3350'); R(ctx,179,95,10,6,busy?'#1f5a52':'#44507a'); }});
+  items.push({y:50, d:()=>plant(98,50)}); items.push({y:50, d:()=>plant(214,50)});
+  items.push({y:200, d:()=>plant(2,200)}); items.push({y:200, d:()=>plant(306,200)});
+  AGENTS.forEach(a=>items.push({y:a.pos.y, d:()=>person(a,t)}));
+  items.sort((p,q)=>p.y-q.y).forEach(i=>i.d());
+  AGENTS.slice().sort((p,q)=>p.pos.y-q.pos.y).forEach(a=>labels(a,t));
+}
+let last=performance.now();
+function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; update(dt); draw(now/1000); requestAnimationFrame(loop); }
+
+cv.addEventListener('click', e=>{
+  const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+  let best=null, bd=1e9;
+  for(const a of AGENTS){ const d=Math.hypot(a.pos.x-x, a.pos.y-8-y); if(d<14 && d<bd){ bd=d; best=a; } }
+  select(best?best.id:null);
+});
+function select(id){
+  selected = id; renderRoster();
+  document.querySelectorAll('.rep').forEach(el=>el.classList.toggle('hl', el.dataset.agent===id));
+  if(id){ const el=document.querySelector(`.rep[data-agent="${id}"]`); el?.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+
+// ---------- UI ----------
+const STLABEL={idle:'Libre',meeting:'Reunión',working:'Trabajando',done:'Listo'};
+function renderRoster(){
+  $('#roster').innerHTML = AGENTS.map(a=>`<button type="button" class="chip${selected===a.id?' sel':''}" data-id="${a.id}">
+    <span class="dot" style="background:${a.shirt}"></span><b>${esc(a.name)}</b>
+    <small><span>${esc(a.role)}</span><span class="st ${a.activity}">${STLABEL[a.activity]}</span></small></button>`).join('');
+}
+$('#roster').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(b) select(selected===b.dataset.id?null:b.dataset.id); });
+
+function badge(run){
+  if(run.example) return '<span class="badge ex">Ejemplo</span>';
+  if(run.status==='stopped') return '<span class="badge err">Detenida</span>';
+  return run.mode==='live' ? '<span class="badge live">Con Claude</span>' : '<span class="badge demo">Simulado</span>';
+}
+function renderRun(){
+  const run = runs.find(r=>r.id===viewId);
+  const el=$('#run');
+  if(!run){ el.innerHTML='<p class="label">Informe</p><p class="status">Aún no hay tareas. Escribe una arriba.</p>'; return; }
+  const plan = run.plan;
+  let h = `<div class="runhead"><p class="label">Informe</p><h2>${esc(run.task)}</h2>
+    <div class="meta">${badge(run)}<span>${fmtDate(run.date)}</span>${run.note?`<span>${esc(run.note)}</span>`:''}</div></div>`;
+  if(!plan){ h+=`<div class="plan"><b>Lía:</b> <span class="status">reuniendo al equipo…</span></div>`; }
+  else {
+    h+=`<div class="plan"><b>Plan de Lía.</b> ${esc(plan.resumen||'')}
+      <ul>${plan.asignaciones.map(s=>`<li><b>${esc(byId[s.agente].name)}</b> · ${esc(s.subtarea)}</li>`).join('')}</ul></div>`;
+    for(const s of plan.asignaciones){
+      const a=byId[s.agente], txt=run.reports[s.agente];
+      h+=`<div class="rep${selected===a.id?' hl':''}" data-agent="${a.id}"><div class="rephead"><span class="dot" style="background:${a.shirt}"></span>
+        <div><b>${esc(a.name)}</b> <span class="status">· ${esc(a.role)}</span><p>${esc(s.subtarea)}</p></div></div>
+        <div class="body${txt?'':' thinking'}" data-body="${a.id}">${txt?md(txt):'Pensando…'}</div></div>`;
+    }
+    if(run.summary || run.status==='running'){
+      h+=`<div class="rep summary" data-agent="lia"><div class="rephead"><span class="dot" style="background:${lia.shirt}"></span>
+        <div><b>Resumen de Lía</b><p>Prioridades y siguientes pasos</p></div></div>
+        <div class="body${run.summary?'':' thinking'}" data-body="lia">${run.summary?md(run.summary):'Esperando los informes…'}</div></div>`;
+    }
+  }
+  el.innerHTML=h;
+}
+function setBody(id, text){
+  const b=document.querySelector(`[data-body="${id}"]`); if(!b) return;
+  b.classList.remove('thinking'); b.innerHTML=md(text);
+}
+function renderHist(){
+  $('#hist').innerHTML = runs.length ? runs.map(r=>`<button type="button" class="${r.id===viewId?'on':''}" data-id="${r.id}">
+    <span>${esc(r.task)}</span><span>${r.example?'ejemplo':fmtDate(r.date)}</span></button>`).join('') : '<p class="status">Vacío.</p>';
+}
+$('#hist').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; viewId=Number(b.dataset.id); renderRun(); renderHist(); });
+function setStatus(t){ $('#status').textContent=t; }
+
+const IDEAS=['Revisar la arquitectura del API de pagos antes del go-live','Auditar controles de acceso según ISO 27001','Plan de pruebas para la app móvil de clientes','Evaluar el proyecto de migración a la nube: riesgos y cronograma','Code review del módulo de autenticación con JWT'];
+$('#ideas').innerHTML = IDEAS.map(i=>`<button type="button">${esc(i)}</button>`).join('');
+$('#ideas').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b){ $('#task').value=b.textContent; $('#task').focus(); } });
+
+// ---------- Inteligencia (Claude o simulado) ----------
+const HIDE = new Set(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed']);
+function heuristicPlan(task){
+  const t=task.toLowerCase(); const pick=[];
+  const add=(id,sub)=>{ if(!pick.find(p=>p.agente===id)) pick.push({agente:id, subtarea:sub}); };
+  if(/arquitect|diseñ|microserv|escal|infra|nube|cloud|api/.test(t)) add('irene','Evaluar la arquitectura y los riesgos técnicos del diseño.');
+  if(/c[oó]digo|code|implement|bug|refactor|api|jwt|m[oó]dulo|backend|frontend/.test(t)) add('dante','Revisar la implementación y proponer cambios concretos.');
+  if(/prueba|test|qa|calidad|regres|app/.test(t)) add('quispe','Definir estrategia y casos de prueba prioritarios.');
+  if(/audit|cumpl|iso|soc|norma|control|evidenc|datos personales|acceso/.test(t)) add('tomas','Verificar controles, evidencias y cumplimiento normativo.');
+  if(/servicio|proyecto|sla|cronograma|proveedor|costo|migraci|go-live|entrega/.test(t)) add('sofia','Revisar alcance, cronograma, dependencias y riesgos de entrega.');
+  if(pick.length<2){ add('irene','Evaluar la arquitectura y los riesgos técnicos.'); add('quispe','Definir cómo validaremos la calidad del resultado.'); }
+  return {resumen:'Reparto la tarea entre los especialistas que más aportan aquí.', asignaciones:pick.slice(0,4)};
+}
+function demoReport(a, task, sub){
+  const T = {
+    irene:`#### Hallazgos\n- El alcance de "${task}" mezcla responsabilidades que conviene separar en componentes con contratos claros.\n- No se ve una estrategia explícita de resiliencia (reintentos, timeouts, circuit breaker).\n#### Riesgos\n- Acoplamiento síncrono entre servicios críticos.\n- Punto único de falla en la base de datos compartida.\n#### Recomendaciones\n1. Documentar las decisiones clave en ADRs.\n2. Definir límites de servicio y contratos versionados.\n3. Añadir observabilidad (trazas y métricas) desde el inicio.`,
+    dante:`#### Revisión técnica\n- Validar entradas en el borde del API y centralizar el manejo de errores.\n- Extraer la lógica de negocio de los controladores a servicios testeables.\n#### Cambios propuestos\n1. Añadir \`idempotency-key\` en operaciones de escritura.\n2. Reemplazar secretos en código por variables del gestor de secretos.\n3. Cubrir con pruebas unitarias los casos límite.\n**Esfuerzo estimado:** 3 a 5 días.`,
+    quispe:`#### Estrategia de pruebas\n- Pirámide: unitarias (70%), integración (20%), end-to-end (10%).\n#### Casos prioritarios\n1. Flujo feliz completo de "${task}".\n2. Entradas inválidas y límites.\n3. Fallas de dependencias externas y timeouts.\n4. Regresión de funcionalidades existentes.\n#### Criterio de salida\n- 0 defectos críticos abiertos y cobertura mínima del 80% en el módulo.`,
+    tomas:`#### Controles revisados\n- Gestión de accesos: falta evidencia de revisión periódica de permisos.\n- Registro de auditoría: los logs no tienen retención definida.\n#### No conformidades\n- **Menor:** política de contraseñas sin fecha de revisión.\n- **Observación:** no hay matriz de trazabilidad requisito → control → evidencia.\n#### Recomendaciones\n1. Mantener un repositorio de evidencias por control.\n2. Alinear con ISO 27001 Anexo A (A.5 y A.8).`,
+    sofia:`#### Estado del proyecto\n- El alcance de "${task}" no tiene criterios de aceptación firmados.\n- Dependencias con proveedores externos sin SLA formal.\n#### Riesgos de entrega\n- Cronograma sin holgura para pruebas y corrección.\n- Recursos compartidos con otros proyectos.\n#### Recomendaciones\n1. Acordar SLAs (disponibilidad, tiempo de respuesta) por escrito.\n2. Reservar 20% del cronograma para estabilización.\n3. Revisar costos recurrentes antes de comprometer fechas.`,
+  };
+  return T[a.id];
+}
+async function fakeStream(text, onText, signal){
+  let out='';
+  for(let i=0;i<text.length;i+=18){ await wait(45+Math.random()*50, signal); out=text.slice(0,i+18); onText(out); }
+  return text;
+}
+
+async function makePlan(run, signal){
+  if(run.mode==='live'){
+    const team = SPECIALISTS.map(a=>`- ${a.id}: ${a.name}, ${a.role}. Se encarga de ${a.spec}`).join('\n');
+    const prompt = `Eres Lía, coordinadora de una oficina de agentes de software.\nEquipo disponible:\n${team}\n\nTarea del usuario:\n"""${run.task}"""\n\nElige entre 2 y 4 especialistas que realmente aporten a esta tarea y da a cada uno una subtarea concreta (máximo 20 palabras, en español).\nResponde solo con JSON así: {"resumen":"una frase explicando el enfoque","asignaciones":[{"agente":"irene","subtarea":"..."}]}`;
+    try{
+      const p = await sample.json(prompt, {modelTier:'quick', signal});
+      const as = (Array.isArray(p?.asignaciones)?p.asignaciones:[])
+        .map(s=>({agente:String(s.agente||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''), subtarea:String(s.subtarea||'').slice(0,200)}))
+        .filter((s,i,arr)=>byId[s.agente] && s.agente!=='lia' && s.subtarea && arr.findIndex(q=>q.agente===s.agente)===i).slice(0,4);
+      if(as.length) return {resumen:String(p.resumen||''), asignaciones:as};
+      return heuristicPlan(run.task);
+    }catch(e){
+      if(e.code==='cancelled') throw e;
+      run.mode='demo'; run.note = HIDE.has(e.code) ? 'Claude no está disponible en esta vista' : 'Claude no respondió; respuestas simuladas';
+      if(HIDE.has(e.code)) { sampleReady=false; updateMode(); }
+    }
+  }
+  await wait(1400, signal);
+  return heuristicPlan(run.task);
+}
+async function doWork(run, s, signal){
+  const a=byId[s.agente];
+  setAct(a,'working');
+  const onText = ({text}) => { run.reports[a.id]=text; setBody(a.id, text); };
+  try{
+    if(run.mode==='live'){
+      const prompt = `Eres ${a.name}, ${a.role} en un equipo de agentes. Tu especialidad: ${a.spec}\n\nTarea general del usuario:\n"""${run.task}"""\n\nTu subtarea asignada por la coordinadora: ${s.subtarea}\n\nEntrega un informe breve en español (máximo 180 palabras) en Markdown con encabezados "####" para: Hallazgos, Riesgos y Recomendaciones (numeradas y accionables). Si te falta información, indica qué supuesto haces. Sin saludo ni preámbulo.`;
+      const r = await sample(prompt, {signal, onText});
+      run.reports[a.id]=r.text; setBody(a.id, r.text);
+    } else {
+      await fakeStream(demoReport(a, run.task, s.subtarea), t=>onText({text:t}), signal);
+    }
+  }catch(e){
+    if(e.code==='cancelled') throw e;
+    const msg = (e.text?e.text+'\n\n':'') + `**No pude terminar el informe** (${e.code==='rate_limited'?'límite de uso alcanzado, intenta más tarde':'error del servicio'}).`;
+    run.reports[a.id]=msg; setBody(a.id,msg);
+  }
+  setAct(a,'done'); say(a,'¡Listo!',2500);
+}
+async function summarize(run, signal){
+  setAct(lia,'working');
+  const onText = ({text})=>{ run.summary=text; setBody('lia', text); };
+  const reps = run.plan.asignaciones.map(s=>`### ${byId[s.agente].name} (${byId[s.agente].role})\n${(run.reports[s.agente]||'').slice(0,2500)}`).join('\n\n');
+  try{
+    if(run.mode==='live'){
+      const prompt = `Eres Lía, coordinadora. Consolida estos informes de tu equipo sobre la tarea:\n"""${run.task}"""\n\n${reps}\n\nEscribe un resumen ejecutivo en español (máximo 140 palabras, Markdown): una frase de diagnóstico, luego "#### Prioridades" con 3 a 5 acciones numeradas indicando responsable entre paréntesis, y "#### Decisión pendiente" con una línea. Sin preámbulo.`;
+      const r = await sample(prompt,{signal,onText});
+      run.summary=r.text; setBody('lia',r.text);
+    } else {
+      const names = run.plan.asignaciones.map(s=>byId[s.agente].name);
+      const txt = `El equipo ve la tarea viable, pero hay riesgos que conviene cerrar antes de avanzar.\n#### Prioridades\n${run.plan.asignaciones.map((s,i)=>`${i+1}. ${s.subtarea.replace(/\.$/,'')} (${byId[s.agente].name}).`).join('\n')}\n${run.plan.asignaciones.length+1}. Revisión conjunta de hallazgos en 48 horas (${names.join(', ')}).\n#### Decisión pendiente\n- Confirmar la fecha objetivo según el resultado de las pruebas.`;
+      await fakeStream(txt, t=>onText({text:t}), signal);
+    }
+  }catch(e){
+    if(e.code==='cancelled') throw e;
+    run.summary=(e.text||'')+'\n\n**No pude consolidar el resumen.**'; setBody('lia',run.summary);
+  }
+  setAct(lia,'done'); say(lia,'Informe entregado',3000);
+}
+
+async function runTask(task){
+  ctl = new AbortController(); const signal = ctl.signal;
+  busy=true; $('#go').disabled=true; $('#stop').hidden=false;
+  const run = {id:Date.now(), task, date:new Date().toISOString(), plan:null, reports:{}, summary:'', mode: sampleReady?'live':'demo', status:'running'};
+  if(!sampleReady) run.note='Claude no disponible: respuestas simuladas';
+  runs.unshift(run); viewId=run.id; renderRun(); renderHist();
+  try{
+    AGENTS.forEach(a=>{ a.claimed=true; a.bubble=null; setAct(a,'meeting'); });
+    setStatus('Lía reúne al equipo…');
+    await Promise.all(AGENTS.map(a=>go(a,a.meet)));
+    say(lia,'Revisemos la tarea', 2500);
+    await wait(900, signal);
+    setStatus('Lía está repartiendo el trabajo…');
+    say(lia,'Pensando cómo repartirla…', 60000);
+    run.plan = await makePlan(run, signal);
+    lia.bubble=null; renderRun();
+    for(const s of run.plan.asignaciones){ const a=byId[s.agente]; const short=s.subtarea.length>34?s.subtarea.slice(0,33)+'…':s.subtarea; say(a, short, 3200); }
+    say(lia, `${run.plan.asignaciones.length} tareas asignadas`, 3200);
+    await wait(2400, signal);
+    setStatus('Cada uno vuelve a su escritorio…');
+    const assigned = new Set(run.plan.asignaciones.map(s=>s.agente));
+    AGENTS.forEach(a=>{ if(!assigned.has(a.id) && a!==lia){ setAct(a,'idle'); } });
+    await Promise.all(AGENTS.map(a=>go(a,a.seat)));
+    AGENTS.forEach(a=>{ if(!assigned.has(a.id) && a!==lia){ a.claimed=false; } });
+    setAct(lia,'idle');
+    setStatus('El equipo está trabajando…');
+    await Promise.all(run.plan.asignaciones.map(s=>doWork(run, s, signal)));
+    setStatus('Lía consolida el resumen…');
+    await summarize(run, signal);
+    run.status='done'; setStatus('Tarea terminada. El equipo vuelve a estar libre.');
+  }catch(e){
+    if(e.code!=='cancelled') console.error(e);
+    run.status='stopped'; setStatus('Tarea detenida.');
+    AGENTS.forEach(a=>{ a.bubble=null; go(a,a.seat); });
+  }finally{
+    save(); renderRun(); renderHist();
+    busy=false; $('#go').disabled=false; $('#stop').hidden=true;
+    AGENTS.forEach(a=>{ a.claimed=false; if(a.activity!=='done') setAct(a,'idle'); });
+    setTimeout(()=>{ if(!busy) AGENTS.forEach(a=>{ if(a.activity==='done') setAct(a,'idle'); }); }, 6000);
+  }
+}
+$('#f').addEventListener('submit', e=>{ e.preventDefault(); const t=$('#task').value.trim(); if(!t||busy){ if(!t) setStatus('Escribe primero una tarea.'); return; } runTask(t); });
+$('#stop').addEventListener('click', ()=>ctl?.abort());
+
+function updateMode(){
+  const m=$('#mode');
+  m.textContent = sampleReady ? 'En vivo · Claude' : 'Modo simulado';
+  m.classList.toggle('live', sampleReady);
+  m.title = sampleReady ? 'Los agentes piensan con Claude usando tu cuenta' : 'Claude no está disponible aquí; los informes son de ejemplo';
+}
+
+// ---------- Ejemplo inicial ----------
+const EXAMPLE = {id:1, example:true, status:'done', mode:'demo', date:'2026-09-25T15:00:00Z',
+  task:'Revisar el diseño del nuevo microservicio de pagos antes de pasar a producción',
+  plan:{resumen:'Arquitectura, pruebas y cumplimiento son los frentes críticos para un servicio de pagos.', asignaciones:[
+    {agente:'irene', subtarea:'Evaluar resiliencia, límites del servicio y manejo de transacciones.'},
+    {agente:'quispe', subtarea:'Definir pruebas de integración con la pasarela y casos de fallo.'},
+    {agente:'tomas', subtarea:'Verificar controles PCI DSS y trazabilidad de operaciones.'}]},
+  reports:{
+    irene:'#### Hallazgos\n- El servicio llama de forma síncrona a la pasarela y al antifraude en la misma petición.\n- No hay idempotencia en `POST /pagos`.\n#### Riesgos\n- Cobros duplicados ante reintentos del cliente.\n#### Recomendaciones\n1. Añadir `Idempotency-Key` obligatoria.\n2. Pasar la conciliación a un flujo asíncrono con cola.\n3. Timeouts y circuit breaker hacia la pasarela.',
+    quispe:'#### Estrategia\n- Contract tests contra el sandbox de la pasarela.\n#### Casos prioritarios\n1. Pago aprobado, rechazado y en revisión.\n2. Timeout de la pasarela a los 30 s.\n3. Doble envío del mismo pago.\n#### Criterio de salida\n- 0 defectos críticos y prueba de carga a 200 TPS.',
+    tomas:'#### Controles\n- Los datos de tarjeta no se almacenan: correcto.\n- Falta evidencia de rotación de llaves de cifrado.\n#### No conformidades\n- **Menor:** logs con el correo del cliente sin enmascarar.\n#### Recomendaciones\n1. Enmascarar datos personales en logs.\n2. Registrar la rotación de llaves como evidencia trimestral.'},
+  summary:'El diseño es sólido en seguridad de datos, pero puede duplicar cobros y no tolera caídas de la pasarela.\n#### Prioridades\n1. Idempotencia en `POST /pagos` (Irene).\n2. Pruebas de doble envío y timeout (Quispe).\n3. Enmascarar datos personales en logs (Tomás).\n4. Conciliación asíncrona con cola (Irene).\n#### Decisión pendiente\n- ¿Se retrasa el go-live una semana para cerrar los puntos 1 y 2?'};
+
+
+// ---------- Modo local: servidor Node + API de Anthropic ----------
+async function localSample(){
+  if(location.protocol==='file:') return null;
+  try{ const r=await fetch('/api/health'); const j=await r.json(); if(!j.ok) return null; }catch(e){ return null; }
+  const call = async (input, opts={})=>{
+    let res;
+    try{
+      res = await fetch('/api/claude',{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({input, tier:opts.modelTier||'default'}), signal:opts.signal});
+    }catch(e){ throw {code: e.name==='AbortError'?'cancelled':'upstream_error', message:String(e)}; }
+    const j = await res.json().catch(()=>({}));
+    if(!res.ok) throw {code:j.code||'upstream_error', message:j.error||('HTTP '+res.status)};
+    opts.onText?.({text:j.text, delta:j.text});
+    return {text:j.text, truncated:!!j.truncated, modelTierApplied:opts.modelTier||'default'};
+  };
+  const f = (input, opts)=>call(input, opts);
+  f.json = async (input, opts)=>{
+    const r = await call(input+'\n\nResponde solo con el JSON, sin texto adicional.', opts);
+    const t = r.text, m = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+    let s = m ? m[1] : t;
+    if(!m){ const a=[t.indexOf('{'),t.indexOf('[')].filter(k=>k>=0); const b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']')); if(a.length&&b>0) s=t.slice(Math.min(...a), b+1); }
+    try{ return JSON.parse(s); }catch(e){ throw {code:'invalid_json', message:'Respuesta sin JSON válido', text:t}; }
+  };
+  return f;
+}
+
+// ---------- Arranque ----------
+runs = load(); runs.push(EXAMPLE); viewId = runs[0].id;
+drawBg(); renderRoster(); renderRun(); renderHist(); updateMode();
+document.fonts?.load('600 5px "Pixelify Sans"').catch(()=>{});
+requestAnimationFrame(loop);
+(async()=>{
+  try{ sample = window.claude ? await window.claude.use('sample') : null; }catch(e){ sample=null; }
+  if(!sample) sample = await localSample();
+  sampleReady = !!sample; updateMode();
+})();
+})();
+</script>
+
+</body>
+</html>

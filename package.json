@@ -1,0 +1,13 @@
+{
+  "name": "oficina-pixel-agentes",
+  "version": "0.1.0",
+  "description": "Oficina virtual en pixel art con agentes IA de arquitectura, desarrollo, QA, auditoría y revisión de proyectos.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
